@@ -1,0 +1,15 @@
+// freecode's deployment of the game (site/worker.ts): freecode.sh/sf-kart reaches it through a service
+// binding, and sf-kart.freecode.workers.dev serves the same build. Deploy with `npx tsx site/deploy.ts`.
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "sf-kart",
+  "main": "worker.ts",
+  "compatibility_date": "2026-09-01",
+  "account_id": "4b692596b6483b5386b4d93e3e602a63",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  // The Worker answers every request, so the policy headers are on every file and nothing is served
+  // outside /sf-kart/.
+  "assets": { "directory": "../dist", "binding": "ASSETS", "run_worker_first": true, "html_handling": "none", "not_found_handling": "none" }
+}
