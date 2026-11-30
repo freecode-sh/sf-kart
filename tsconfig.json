@@ -15,5 +15,5 @@
     "noEmit": true,
     "allowImportingTsExtensions": true
   },
-  "include": ["src", "tests", "tools", "api/src"]
+  "include": ["src", "tests", "tools", "api/src", "site"]
 }

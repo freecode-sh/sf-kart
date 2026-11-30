@@ -6,8 +6,8 @@ import { buildData } from './tools/lib/dataBuild.ts';
 import { rulesHashPlugin } from './tools/lib/rulesHashPlugin.ts';
 
 /**
- * The production build is served at freecode.sh/sf-kart (freecode.sh rewrites /sf-kart/* to this
- * project's Vercel deployment, see vercel.json), so its URLs start with /sf-kart/. `SFK_BASE=/` builds
+ * The production build is served at freecode.sh/sf-kart (freecode.sh forwards /sf-kart/* to this
+ * project's Worker, see site/worker.ts), so its URLs start with /sf-kart/. `SFK_BASE=/` builds
  * for the root of a domain of your own. The dev server always runs at /; `vite preview` serves the
  * build at its base.
  *

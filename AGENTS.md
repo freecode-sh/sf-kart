@@ -11,6 +11,7 @@ npm run typecheck    # tsc --noEmit
 npm test             # vitest
 npm run build        # production build → dist/ (served at /sf-kart/; SFK_BASE=/ for a domain root)
 npx tsx tools/brandLint.ts   # no game or brand names in the product (run before committing)
+npx tsx site/deploy.ts       # deploy to freecode.sh/sf-kart (the Worker in site/; the API is api/deploy.ts)
 ```
 
 ## Map

@@ -167,18 +167,20 @@ engine parses.
 ## Hosting
 
 `npm run build` writes a static site to `dist/` with its URLs under `/sf-kart/` (`vite.config.ts`;
-`SFK_BASE=/` for a domain root) and the data in `dist/data/`. `vercel.json` deploys it as its own
-Vercel project with a strict content security policy; freecode.sh serves it at `/sf-kart` by
-rewriting to that deployment.
+`SFK_BASE=/` for a domain root) and the data in `dist/data/`.
 
-That project builds with `SFK_CDN=https://cdn.freecode.sh/sf-kart`, so the game's data (about
-15 MB) loads from Cloudflare R2 instead of Vercel, at a folder named by the data's hash that caches
-forever. After changing anything in `public/data/`, upload the new version before deploying (the
-build fails until it's there):
+freecode.sh serves it at `/sf-kart` from a Cloudflare Worker, `site/` (also at
+`sf-kart.freecode.workers.dev/sf-kart/`): the Worker serves `dist/` under `/sf-kart/` with a strict
+content security policy, and freecode.sh reaches it through a service binding. Its build loads the
+game's data (about 15 MB) from Cloudflare R2 at `https://cdn.freecode.sh/sf-kart`, in a folder
+named by the data's hash that caches forever. The CDN only answers freecode.sh (CORS), so the game
+starts there and not at the workers.dev address. To deploy:
 
 ```sh
-npx tsx tools/uploadData.ts   # needs wrangler, logged in to freecode's Cloudflare account
+npx tsx site/deploy.ts   # uploads data the CDN lacks, builds for freecode.sh, deploys (wrangler, logged in)
 ```
+
+`vercel.json` is the old Vercel project's, kept with Git deployments off until that project is deleted.
 
 ### Leaderboard
 
@@ -187,7 +189,7 @@ The leaderboard is a Cloudflare Worker, `api/`, at `sfkart-api.freecode.sh`:
 - R2 `sfkart-runs` holds the run files.
 - Players are freecode accounts, checked against freecode's auth server's public keys.
 - The game shows the leaderboard only when it's built with `SFK_API=https://sfkart-api.freecode.sh`
-  (set in the Vercel project).
+  (`site/deploy.ts` sets it).
 
 A run is posted as its engine inputs, in a run file (`src/app/run/runFile.ts`). The API races it
 again (`src/app/run/verify.ts`) through the same frame code the game uses (`src/app/run/race.ts`),
@@ -221,6 +223,7 @@ SFK_DATA_BASE=https://cdn.freecode.sh/sf-kart npm run build   # an app that load
 - `src/app`: the browser app (three.js renderer, input, audio, HUD, menu); `src/app/sf`: San Francisco.
 - `src/app/run`: races as run files, and their verification; `src/app/leaderboard`: the board in the game.
 - `api/`: the leaderboard API (Cloudflare Worker, D1 migrations).
+- `site/`: the Worker that serves the game at freecode.sh/sf-kart.
 - `tools/`: course builder, bot, San Francisco data bakes.
 - `tests/`: unit tests (`npm test`), including the math core pinned to Kinoko's C++ output.
 - `public/data/`: everything the game loads, baked by `tools/` (see [DATA_LICENSE.md](DATA_LICENSE.md)).
