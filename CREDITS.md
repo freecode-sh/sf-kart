@@ -48,6 +48,10 @@ See [DATA_LICENSE.md](DATA_LICENSE.md) for each shipped file's source, licence a
 - [three.js](https://threejs.org) (MIT)
 - [Vite](https://vite.dev) (MIT)
 
+The [optional local wheel](docs/WHEEL.md) uses the separate [Controller+ SDK](https://github.com/controller-plus/sdk/tree/v0.40.5)
+by All Blue LLC under its [SDK Integration License 0.1](https://github.com/controller-plus/sdk/blob/v0.40.5/LICENSE.md).
+The SDK is source-available and keeps its own terms. No SDK files ship in this repository.
+
 ## Fonts
 Latin subsets (`tools/fonts/subset.sh`), shipped with their licences in `src/app/ui/fonts/`.
 

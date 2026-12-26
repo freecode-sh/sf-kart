@@ -8,6 +8,7 @@ import { STOCK_TUNE, TUNE_KNOBS, withTune, type StatSummary, type TuneKey, type 
 import { DEFAULT_VEHICLE, PICKER_ORDER, VEHICLES, vehicleDef, type VehicleId } from './vehicles';
 import { button, el, extLink, kbd, setChildren, type Child } from './ui/dom';
 import { freecodeLockup, wordmark } from './ui/identity';
+import { wheel } from './wheel';
 
 export interface MenuState {
     scheme: SchemeId;
@@ -148,6 +149,7 @@ export class Menu {
                 el('h2', null, this.raced ? 'Paused' : 'Settings'),
                 row('Ride', this.segments(PICKER_ORDER.map((id) => [vehicleDef(id).short, id === s.vehicle, () => this.set('vehicle', id)] as const))),
                 row('Controls', this.segments(Object.values(SCHEMES).map((sc) => [sc.short, sc.id === s.scheme, () => this.set('scheme', sc.id)] as const))),
+                ...(wheel ? [wheel.entry()] : []),
                 s.scheme === 'mouse' ? row('Mouse', this.range('mouseSensitivity', 1, 12, 0.5)) : null,
                 row('Volume', this.range('volume', 0, 1, 0.05)),
                 row('Street detail', onOff('streetDetail')),

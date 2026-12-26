@@ -11,6 +11,8 @@ Clone the repo, run `npm install && npm run dev`, start freecode in the folder a
 you want. [AGENTS.md](../AGENTS.md) tells the agent how the project fits together. It's worth
 reading yourself too.
 
+For a phone as your steering wheel on a trusted network, see [the optional local build](WHEEL.md).
+
 ## Ideas, from a small change to a big one
 
 | Remix | Where | Prompt to try |

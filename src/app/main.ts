@@ -36,6 +36,7 @@ import { CourseRules, CourseTracker, type RulesMeta } from './rules/course';
 import { rulesMeta } from './rules/hash';
 import { decodeRun, encodeRun, fromBase64, InputDevice, RUN_TUNED, toBase64 } from './rules/runfile';
 import { RULES_HASH } from 'virtual:sfkart-rules-hash';
+import { wheel } from './wheel';
 
 const FRAME_SEC = 1 / 59.94;
 
@@ -290,7 +291,7 @@ async function main(): Promise<void> {
             devTuning?.refresh();
             await waitSf();
             restart();
-            if (s.scheme === 'mouse') void canvas.requestPointerLock();
+            if (s.scheme === 'mouse' && !wheel?.paired) void canvas.requestPointerLock();
         },
     });
     // The way in: the vehicle and scheme picked there, then the race.
@@ -562,8 +563,21 @@ async function main(): Promise<void> {
         if (renderer.sf?.items && sim.racing()) renderer.sf.items.check(sim.kartPos(), sim.frame());
     };
 
+    if (wheel) {
+        wheel.notify = (text) => hud.flash(text);
+        wheel.onAction = (action) => {
+            if (onboarding.isOpen()) {
+                if (action === 'continue' || action === 'race') onboarding.next();
+            } else if (menu.isOpen()) {
+                if (action === 'resume') menu.resume();
+            } else if (action === 'rematch' && finishedFrames !== null) restart();
+            else if (action === 'pause') paused = true;
+            else if (action === 'resume') paused = false;
+        };
+    }
+
     const stepOnce = () => {
-        sim.step(finishShot && course.meta ? finishPad(finishShot) : input.sample());
+        sim.step(finishShot && course.meta ? finishPad(finishShot) : wheel?.sample(input) ?? input.sample());
         simTime += FRAME_SEC;
         recorder.push(sim.frame(), sim.kartPos(), sim.kartRot());
         showPickups();
@@ -607,6 +621,11 @@ async function main(): Promise<void> {
             }
         }
 
+        if (wheel) {
+            const screen = onboarding.current();
+            wheel.show(screen ? (screen === 'welcome' ? (sceneReady ? 'race' : 'wait') : 'continue')
+                : menu.isOpen() || paused ? 'resume' : finishedFrames !== null ? 'rematch' : 'pause');
+        }
         if (inMenu || paused) sfMusic.pause();
         else sfMusic.resume();
         if (inMenu || paused) {
@@ -642,9 +661,9 @@ async function main(): Promise<void> {
                 debug: showDebug ? `${sim.debugText()}\n${renderer.scale.debugText()}` : null,
             },
             {
-                mouseStick: input.mouseStickValue(),
+                mouseStick: wheel?.active ? null : input.mouseStickValue(),
                 pointerLocked: input.pointerLocked(),
-                itemKey: input.scheme().quick.find(([, a]) => a === 'Speed-up')?.[0] ?? 'E',
+                itemKey: wheel?.active ? 'P1 · Phone' : input.scheme().quick.find(([, a]) => a === 'Speed-up')?.[0] ?? 'E',
             },
         );
 
