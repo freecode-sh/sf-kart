@@ -17,6 +17,7 @@ import { button, el, kbd, setChildren, type Child } from './dom';
 import { freecodeLockup, wordmark } from './identity';
 import { launchPost } from './launchPost';
 import { Leaderboard, type BoardEntry } from './leaderboard';
+import { wheel } from '../wheel';
 
 export type Screen = 'title' | 'vehicle' | 'controls' | 'welcome';
 
@@ -132,7 +133,7 @@ export class Onboarding {
         this.tick();
     }
 
-    private next(): void {
+    next(): void {
         if (this.screen === 'title' && !this.facts) return;
         if (this.screen === 'welcome') {
             if (!this.cb.loadState().ready) return;
@@ -292,6 +293,7 @@ export class Onboarding {
                 ),
             ),
             el('dl', { class: 'keys' }, ...sc.quick.flatMap(([keys, what]) => [el('dt', null, ...keys.split(' ').map((k) => kbd(k))), el('dd', null, what)])),
+            ...(wheel ? [wheel.entry()] : []),
             this.foot('Continue'),
         ];
     }

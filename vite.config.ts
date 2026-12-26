@@ -16,11 +16,11 @@ import { rulesHashPlugin } from './tools/lib/rulesHashPlugin.ts';
  * (src/app/paths.ts). With `SFK_DATA_BASE` (e.g. https://cdn.freecode.sh/sf-kart) the game loads it
  * from there (upload it with tools/uploadData.ts); without, the copy goes to dist/data/.
  */
-export default defineConfig(({ command, isPreview }) => ({
+export default defineConfig(({ command, isPreview, mode }) => ({
     base: command === 'build' || isPreview ? (process.env.SFK_BASE ?? '/sf-kart/') : '/',
-    // The online leaderboard's API (src/app/leaderboard/): off without it.
-    define: { __SFK_API__: JSON.stringify(process.env.SFK_API?.replace(/\/+$/, '') ?? '') },
-    plugins: [rulesHashPlugin(), ...(command === 'build' ? [deployData(process.env.SFK_DATA_BASE?.replace(/\/+$/, '') || null)] : [])],
+    // The local wheel always uses the bundled data and has no online board.
+    define: { __SFK_API__: JSON.stringify(mode === 'wheel' ? '' : process.env.SFK_API?.replace(/\/+$/, '') ?? '') },
+    plugins: [rulesHashPlugin(), ...(command === 'build' ? [deployData(mode === 'wheel' ? null : process.env.SFK_DATA_BASE?.replace(/\/+$/, '') || null)] : [])],
     build: {
         // (public/ minus data/ is copied by deployData.)
         copyPublicDir: false,

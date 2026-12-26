@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>SF Kart · Phone wheel</title>
+    <link rel="stylesheet" href="/tokens.css" />
+    <link rel="stylesheet" href="/phone.css" />
+    <script type="module" src="/phone.mjs"></script>
+  </head>
+  <body>
+    <header><strong>SF KART</strong><span>P1 · Phone wheel</span><button id="leave" hidden>Leave</button></header>
+    <main hidden>
+      <div id="wheel" role="slider" aria-label="Steer" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+        <div id="rim"></div>
+        <strong id="angle">0</strong>
+        <small>Steer</small>
+      </div>
+      <section>
+        <button data-key="5">Drift<small>Hop + gas</small></button>
+        <button data-key="4">Speed-up<small>+ gas</small></button>
+        <button data-key="7">Gas</button>
+        <button data-key="12">Trick<small>Wheelie + gas</small></button>
+        <button data-key="6">Brake<small>Reverse</small></button>
+      </section>
+    </main>
+    <footer>
+      <div id="message" role="status">Open the current code on your computer.</div>
+      <button id="action" hidden></button>
+    </footer>
+  </body>
+</html>

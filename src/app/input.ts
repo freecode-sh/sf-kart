@@ -197,7 +197,7 @@ function quantizeStick(g: number): number {
  * Quantizes an analog axis in [-1, 1] (a pad's full throw = the stick at its gate) to the
  * engine's 15-step raw value, with the controller's dead zone and step thresholds.
  */
-function quantizeAxis(v: number): number {
+export function quantizeAxis(v: number): number {
     return quantizeStick(Math.max(-1, Math.min(1, v)) * STICK_GATE);
 }
 
